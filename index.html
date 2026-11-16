@@ -32,8 +32,15 @@
     <div id="notices" class="notices" aria-live="polite"></div>
 
     <section id="recovery" class="recovery card" hidden aria-labelledby="recovery-title">
-      <h2 id="recovery-title">Unsaved recordings found</h2>
-      <p class="muted">These were still in browser storage when the app last closed.</p>
+      <div class="review-head">
+        <div>
+          <h2 id="recovery-title">Unsaved recordings found</h2>
+          <p class="muted">These were still in browser storage when the app last closed.</p>
+        </div>
+        <div class="review-actions">
+          <button id="recovery-delete-all" class="btn ghost danger-text" type="button" hidden>Delete all</button>
+        </div>
+      </div>
       <ul id="recovery-list" class="recovery-list"></ul>
     </section>
 
@@ -44,6 +51,7 @@
           <p class="muted" id="review-summary"></p>
         </div>
         <div class="review-actions">
+          <button id="discard-all" class="btn ghost danger-text" type="button" hidden>Discard all</button>
           <button id="download-all" class="btn primary" type="button">Download</button>
         </div>
       </div>

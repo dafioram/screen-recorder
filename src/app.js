@@ -25,6 +25,7 @@ import { createStorage } from './storage.js';
 import * as recovery from './recovery.js';
 import { fixDuration } from './webm-duration.js';
 import { UrlRegistry, fileNameFor, formatBytes, sessionBaseName, triggerDownload } from './download.js';
+import { newestFirst, oldestFirst } from './order.js';
 import { ActiveTimer, formatElapsed, nowAbs } from './time.js';
 import { UI } from './ui.js';
 
@@ -857,7 +858,7 @@ async function saveMeta(ses = rt.session) {
 
 function publishFiles() {
   const files = [...rt.files.values()]
-    .sort((a, b) => a.part - b.part)
+    .sort(newestFirst)
     .map((f) => ({
       name: f.name,
       part: f.part,
@@ -896,7 +897,7 @@ async function downloadFile(name) {
 }
 
 async function onDownloadAll() {
-  const pending = [...rt.files.values()].filter((f) => f.blob && !f.downloaded).sort((a, b) => a.part - b.part);
+  const pending = [...rt.files.values()].filter((f) => f.blob && !f.downloaded).sort(oldestFirst);
   for (let i = 0; i < pending.length; i += 1) {
     await downloadFile(pending[i].name);
     if (i < pending.length - 1) await delay(400); // spacing helps browsers accept several downloads
@@ -911,6 +912,24 @@ async function onDiscard(name) {
   );
   if (!ok) return;
   await removeFile(name);
+  if (rt.files.size === 0) {
+    finishSessionCleanup();
+    store.dispatch('discard');
+  }
+}
+
+async function onDiscardAll() {
+  const targets = [...rt.files.values()].filter((f) => f.status !== 'recording' && f.status !== 'finalizing');
+  if (targets.length === 0) return;
+  const undownloaded = targets.filter((f) => !f.downloaded).length;
+  const count = targets.length === 1 ? '1 recording' : `${targets.length} recordings`;
+  const message =
+    undownloaded === 0
+      ? `Remove all ${count} from this list? Your downloaded copies are not affected.`
+      : `Discard all ${count}? ${undownloaded === 1 ? '1 hasn’t' : `${undownloaded} haven’t`} been downloaded and can’t be recovered.`;
+  const ok = await ui.confirm(message, 'Discard all');
+  if (!ok) return;
+  for (const f of targets) await removeFile(f.name);
   if (rt.files.size === 0) {
     finishSessionCleanup();
     store.dispatch('discard');
@@ -1055,6 +1074,20 @@ async function onRecoverDelete(id) {
   dropPending(id);
 }
 
+async function onRecoverDeleteAll() {
+  const entries = [...rt.pendingRecovery];
+  if (entries.length === 0) return;
+  const ok = await ui.confirm(
+    `Delete all ${entries.length} unsaved recordings from browser storage? They can’t be recovered afterwards.`,
+    'Delete all',
+  );
+  if (!ok) return;
+  for (const { meta } of entries) {
+    await rt.storage.deleteSession(meta.id).catch(() => {});
+    dropPending(meta.id);
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Page-level events
 // ---------------------------------------------------------------------------
@@ -1115,10 +1148,12 @@ const handlers = {
   onPlay,
   onDownload: (name) => downloadFile(name),
   onDiscard,
+  onDiscardAll,
   onDownloadAll,
   onRecover,
   onRecoverDownload,
   onRecoverDelete,
+  onRecoverDeleteAll,
 };
 
 init().catch((err) => {

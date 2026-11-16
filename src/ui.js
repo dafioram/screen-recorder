@@ -56,6 +56,7 @@ export class UI {
     $('countdown-skip').addEventListener('click', () => h.onSkipCountdown());
     $('countdown-cancel').addEventListener('click', () => h.onCancelCountdown());
     $('download-all').addEventListener('click', () => h.onDownloadAll());
+    $('discard-all').addEventListener('click', () => h.onDiscardAll());
 
     const form = $('settings');
     form.addEventListener('change', (e) => this._onSettingChange(e));
@@ -73,6 +74,8 @@ export class UI {
       else if (action === 'download') h.onDownload(name);
       else if (action === 'discard') h.onDiscard(name);
     });
+
+    $('recovery-delete-all').addEventListener('click', () => h.onRecoverDeleteAll());
 
     $('recovery-list').addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-action]');
@@ -431,6 +434,9 @@ export class UI {
     const dl = this.$('download-all');
     dl.textContent = multi ? `Download all (${pending})` : 'Download';
     dl.disabled = pending === 0;
+    const da = this.$('discard-all');
+    da.hidden = !multi;
+    da.disabled = files.every((f) => f.status === 'recording' || f.status === 'finalizing');
   }
 
   _button(label, action, disabled, extra = '') {
@@ -486,6 +492,7 @@ export class UI {
       li.append(text, actions);
       list.append(li);
     }
+    this.$('recovery-delete-all').hidden = items.length < 2;
     this.$('recovery').hidden = items.length === 0;
   }
 

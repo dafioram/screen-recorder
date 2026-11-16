@@ -52,7 +52,7 @@ After you deploy, Pages may serve cached files for about 10 minutes, so reload o
 2. Click **Select source** and pick what to share in the browser's dialog. System audio is on by default, so tick **Share audio** there. You can change it during a preview: turning it on reopens the dialog so you can pick the source again, and turning it off stops mixing it in straight away.
 3. Check the preview, then press **Record**. A 3-2-1 countdown runs first; **Start now** skips it.
 4. **Pause** and **Stop** as needed. If you stop sharing from the browser's own bar, the recording is saved safely.
-5. Stopping keeps the source attached, so you can press **Record** again straight away. Each finished recording stays in the review panel until you play, download or discard it. Recordings from earlier takes stay there too. If the source is gone, choose **Select source** to record again.
+5. Stopping keeps the source attached, so you can press **Record** again straight away. Each finished recording stays in the review panel until you play, download or discard it. Recordings from earlier takes stay there too, listed newest first, and **Discard all** clears the whole list at once. If the source is gone, choose **Select source** to record again.
 
 Keyboard shortcuts (while the page has focus and you're not typing in a field): **R** record, **Space** pause/resume, **S** stop, **Esc** cancel the countdown.
 
@@ -117,6 +117,7 @@ screen-recorder/
 │   ├── boot.js            explains why the app can't start (file://, insecure page, mobile)
 │   ├── app.js             startup and orchestration
 │   ├── state.js           state machine, the single source of app state
+│   ├── order.js           newest-first ordering for the review list
 │   ├── settings.js        remembered preferences
 │   ├── capture.js         screen and microphone capture, error messages
 │   ├── audio.js           one stable mixed audio track, level meters
