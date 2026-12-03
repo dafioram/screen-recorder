@@ -28,6 +28,7 @@ import { UrlRegistry, fileNameFor, formatBytes, sessionBaseName, triggerDownload
 import { newestFirst, oldestFirst } from './order.js';
 import { ActiveTimer, formatElapsed, nowAbs } from './time.js';
 import { UI } from './ui.js';
+import { registerServiceWorker } from './pwa.js';
 
 const TICK_MS = 250;
 const MEMORY_WARN_BYTES = 1024 ** 3;
@@ -72,6 +73,7 @@ const rt = {
 // ---------------------------------------------------------------------------
 
 async function init() {
+  registerServiceWorker();
   ui = new UI(handlers);
   const support = capture.checkSupport();
   if (!support.ok) {

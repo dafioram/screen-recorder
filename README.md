@@ -13,6 +13,7 @@ It's plain HTML, CSS and JavaScript with no build step and no dependencies.
 - **Split into files** every N seconds (30 s to 1 hour). Each file is standalone and playable. Keep them all until you stop, or download each one as it finishes.
 - **Timer overlay**: a time count burned into a corner of the video, as elapsed time (MM:SS), clock time, or both.
 - **Streaming to disk** with **crash recovery**: video is written to the browser's private storage every second, so long recordings don't fill your RAM, and a closed or crashed tab can be recovered on your next visit.
+- **Installable offline PWA**: install from Chrome or Edge on desktop and keep recording even without an internet connection.
 - 3-2-1 countdown, pause and resume, keyboard shortcuts, and remembered settings.
 
 ## Run it on your computer
@@ -111,10 +112,14 @@ Test with current versions. Mobile browsers can't capture the screen, so the app
 screen-recorder/
 ├── index.html             the page
 ├── styles.css             styles (light and dark)
+├── manifest.webmanifest   PWA manifest for installability
+├── sw.js                  offline-first service worker
+├── icons/                 SVG and PNG app icons
 ├── serve.py               local server for http://localhost
 ├── package.json           only so the optional tests run as ES modules
 ├── src/
 │   ├── boot.js            explains why the app can't start (file://, insecure page, mobile)
+│   ├── pwa.js             service worker registration on HTTP(S) origins
 │   ├── app.js             startup and orchestration
 │   ├── state.js           state machine, the single source of app state
 │   ├── order.js           newest-first ordering for the review list
